@@ -1,0 +1,14 @@
+# ==============================================================================
+# PROYECTO: PREDICCIÓN DE SINIESTROS VIALES EN CUSCO (TRANSFORMER EN PYTHON PURO)
+# ASIGNATURA: INTELIGENCIA ARTIFICIAL (SIS070) - UNIVERSIDAD ANDINA DEL CUSCO
+# ==============================================================================
+#
+# RESTRICCIÓN DEL PROYECTO:
+# El núcleo matemático del Transformer (Embeddings, Positional Encoding,
+# Self-Attention Q,K,V, LayerNorm, Feed-Forward y Servidor HTTP) opera al 100%
+# sobre la BIBLIOTECA ESTÁNDAR de Python 3 (math, random, http.server, json, sys).
+# NO requiere la instalación de PyTorch, TensorFlow, NumPy o Pandas.
+#
+# Dependencias de desarrollo y generación de documentos académicos:
+python-docx>=1.1.0
+reportlab>=4.0.0
