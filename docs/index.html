@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PrediCusco AI - Predicción de Siniestros y Puntos Críticos (Transformer Pure Python)</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- LEAFLET.JS PARA MAPAS GEORREFERENCIADOS REALISTAS Y GOOGLE MAPS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+</head>
+<body>
+  <!-- ENCABEZADO INSTITUCIONAL -->
+  <header class="navbar">
+    <div class="nav-container">
+      <div class="brand">
+        <div class="brand-badge">UAC EPIS</div>
+        <div class="brand-text">
+          <h1>PrediCusco AI <span class="tag-version">Transformer Pure Python</span></h1>
+          <p class="subtitle">Predicción de Siniestros de Tránsito y Detección de Puntos Críticos Viales | SIS070 IA</p>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <button id="btnVerMetricas" class="btn btn-secondary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+          Métricas & Benchmark
+        </button>
+        <button id="btnVerArquitectura" class="btn btn-secondary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          Ver Arquitectura
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- BANNER DE CONTEXTO OFICIAL DE CUSCO -->
+  <section class="kpi-strip">
+    <div class="container kpi-grid">
+      <div class="kpi-item">
+        <span class="kpi-label">Siniestros Oficiales (Cusco)</span>
+        <span class="kpi-value text-gold" id="kpiSiniestros">1,726</span>
+        <span class="kpi-sub">Reporte PNP / ONSV</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-label">Víctimas Fatales</span>
+        <span class="kpi-value text-red" id="kpiMuertos">147</span>
+        <span class="kpi-sub">Tasa letalidad: 8.52%</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-label">Heridos Registrados</span>
+        <span class="kpi-value text-amber" id="kpiHeridos">1,414</span>
+        <span class="kpi-sub">Atención hospitalaria</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-label">Arquitectura Neural</span>
+        <span class="kpi-value text-cyan">Encoder-Decoder</span>
+        <span class="kpi-sub">Vaswani et al. (Standard Lib)</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-label">Régimen Matemático</span>
+        <span class="kpi-value text-green">Pure Python</span>
+        <span class="kpi-sub">Sin NumPy / Sin PyTorch</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="container main-layout">
+    <!-- PANEL IZQUIERDO: CONTROLES DE ENTRADA -->
+    <aside class="control-panel card">
+      <div class="card-header">
+        <h2>Parámetros de Tráfico & Clima</h2>
+        <span class="badge badge-info">Ventana t-3 a t</span>
+      </div>
+
+      <form id="formularioPrediccion">
+        <!-- Selector de Sector -->
+        <div class="form-group">
+          <div class="label-with-val">
+            <label for="selectSector">Sector / Nodo Vial en Cusco:</label>
+            <a id="btnGmapsExterno" href="https://maps.google.com" target="_blank" class="btn-gmaps-link" title="Abrir ubicación en Google Maps">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              Google Maps
+            </a>
+          </div>
+          <select id="selectSector" class="form-control">
+            <!-- Rellenado dinámicamente con JS -->
+          </select>
+          <small id="descSector" class="form-hint">Cargando información del sector...</small>
+        </div>
+
+        <!-- Flujo Vehicular -->
+        <div class="form-group">
+          <div class="label-with-val">
+            <label for="rangoFlujo">Flujo Vehicular (Vehículos/hora):</label>
+            <span id="valFlujo" class="indicator-badge">2,500</span>
+          </div>
+          <input type="range" id="rangoFlujo" min="300" max="4200" step="50" value="2500" class="slider">
+          <div class="slider-marks">
+            <span>Ligero (500)</span>
+            <span>Moderado (2200)</span>
+            <span>Congestión (4000)</span>
+          </div>
+        </div>
+
+        <!-- Condiciones Climáticas Andinas -->
+        <div class="form-group">
+          <label for="selectClima">Condición Climática (Cusco):</label>
+          <select id="selectClima" class="form-control">
+            <option value="despejado">☀️ Despejado (Radiación andina normal)</option>
+            <option value="lluvia_ligera">🌧️ Lluvia Ligera (Calzada mojada)</option>
+            <option value="lluvia_torrencial" selected>⛈️ Lluvia Torrencial (Tormenta andina)</option>
+            <option value="granizada">🧊 Granizada Imprevista (Pérdida de tracción)</option>
+            <option value="neblina">🌫️ Neblina Densa (Visibilidad < 30m)</option>
+          </select>
+        </div>
+
+        <!-- Estado de la Calzada -->
+        <div class="form-group">
+          <label for="selectCalzada">Estado de la Superficie Vial:</label>
+          <select id="selectCalzada" class="form-control">
+            <option value="seca">Seca y limpia</option>
+            <option value="humeda">Húmeda con baja fricción</option>
+            <option value="encharcada" selected>Encharcada con riesgo de aquaplaning</option>
+            <option value="resbaladiza_con_baches">Resbaladiza y con baches estructurales</option>
+          </select>
+        </div>
+
+        <!-- Hora del Día -->
+        <div class="form-group">
+          <div class="label-with-val">
+            <label for="rangoHora">Hora del Día (Formato 24h):</label>
+            <span id="valHora" class="indicator-badge">18:30 h</span>
+          </div>
+          <input type="range" id="rangoHora" min="0" max="23.5" step="0.5" value="18.5" class="slider">
+          <div class="slider-marks">
+            <span>00:00 (Noche)</span>
+            <span>08:00 (Pico)</span>
+            <span>13:30 (Pico)</span>
+            <span>19:00 (Pico)</span>
+          </div>
+        </div>
+
+        <!-- Día de la Semana -->
+        <div class="form-group">
+          <label for="selectDia">Día de la Semana:</label>
+          <select id="selectDia" class="form-control">
+            <option value="0">Lunes (Laboral)</option>
+            <option value="1">Martes (Laboral)</option>
+            <option value="2">Miércoles (Laboral)</option>
+            <option value="3">Jueves (Laboral)</option>
+            <option value="4">Viernes (Inicio fin de semana)</option>
+            <option value="5" selected>Sábado (Nocturnidad y alta movilidad)</option>
+            <option value="6">Domingo (Turismo y retorno)</option>
+          </select>
+        </div>
+
+        <!-- Velocidad Media -->
+        <div class="form-group">
+          <div class="label-with-val">
+            <label for="rangoVelocidad">Velocidad Media Estimada (km/h):</label>
+            <span id="valVelocidad" class="indicator-badge">55 km/h</span>
+          </div>
+          <input type="range" id="rangoVelocidad" min="15" max="95" step="5" value="55" class="slider">
+        </div>
+
+        <!-- Botón de Ejecución -->
+        <button type="submit" id="btnEjecutar" class="btn btn-primary btn-block">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Ejecutar Predicción Transformer
+        </button>
+      </form>
+    </aside>
+
+    <!-- PANEL CENTRAL: DASHBOARD DE RESULTADOS Y MAPA DE CALOR -->
+    <section class="results-panel">
+      <!-- TARJETAS DE RESULTADOS PRINCIPALES -->
+      <div class="results-grid">
+        <!-- Tarjeta de Probabilidad -->
+        <div class="card result-card" id="cardProbabilidad">
+          <div class="result-header">
+            <h3>Probabilidad de Siniestro</h3>
+            <span class="badge" id="badgePeligro">Crítico</span>
+          </div>
+          <div class="gauge-container">
+            <div class="radial-gauge" id="radialGauge">
+              <span class="gauge-value" id="resProbabilidad">84.2%</span>
+              <span class="gauge-label">Riesgo Proyectado</span>
+            </div>
+          </div>
+          <div class="result-footer">
+            <span class="text-muted">Umbral de Punto Negro: &ge; 50%</span>
+            <span id="resPuntoNegro" class="tag-status tag-danger">⚠️ Punto Negro Vial Detectado</span>
+          </div>
+        </div>
+
+        <!-- Tarjeta de Métricas Rápidas -->
+        <div class="card result-card">
+          <div class="result-header">
+            <h3>Conteo & Severidad Estimada</h3>
+            <span class="badge badge-outline" id="resLatencia">Inferencia: 3.8 ms</span>
+          </div>
+          <div class="kpi-mini-grid">
+            <div class="kpi-mini-box">
+              <span class="kpi-mini-title">Conteo Estimado</span>
+              <span class="kpi-mini-num text-amber" id="resConteo">2.8 Siniestros</span>
+              <small>Proyección ventana 24h</small>
+            </div>
+            <div class="kpi-mini-box">
+              <span class="kpi-mini-title">Nivel de Alerta</span>
+              <span class="kpi-mini-num text-red" id="resNivel">CRÍTICO</span>
+              <small>Intervención prioritaria</small>
+            </div>
+          </div>
+
+          <!-- Distribución de Severidad de 4 clases -->
+          <div class="class-distribution">
+            <span class="dist-title">Distribución de Probabilidad por Clase (Softmax):</span>
+            <div class="dist-bar-group">
+              <div class="dist-row">
+                <span>Bajo:</span>
+                <div class="prog-bg"><div id="barBajo" class="prog-fill fill-green" style="width: 5%;"></div></div>
+                <span id="txtBajo" class="dist-pct">5%</span>
+              </div>
+              <div class="dist-row">
+                <span>Moderado:</span>
+                <div class="prog-bg"><div id="barModerado" class="prog-fill fill-cyan" style="width: 15%;"></div></div>
+                <span id="txtModerado" class="dist-pct">15%</span>
+              </div>
+              <div class="dist-row">
+                <span>Alto:</span>
+                <div class="prog-bg"><div id="barAlto" class="prog-fill fill-amber" style="width: 32%;"></div></div>
+                <span id="txtAlto" class="dist-pct">32%</span>
+              </div>
+              <div class="dist-row">
+                <span>Crítico:</span>
+                <div class="prog-bg"><div id="barCritico" class="prog-fill fill-red" style="width: 48%;"></div></div>
+                <span id="txtCritico" class="dist-pct">48%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAPA CARTOGRÁFICO REALISTA GEORREFERENCIADO & GOOGLE MAPS -->
+      <div class="card heatmap-card">
+        <div class="card-header">
+          <div>
+            <h2>Mapa Vial Georreferenciado & Puntos Críticos (Cusco)</h2>
+            <p class="subtitle">Conexión con capas de Google Maps, imágenes satelitales de alta resolución y calor de riesgo.</p>
+          </div>
+          <div class="map-controls">
+            <div class="map-layer-selector">
+              <label for="selectCapaMapa" class="layer-label">Capa:</label>
+              <select id="selectCapaMapa" class="form-control form-control-sm">
+                <option value="google_hybrid" selected>🛰️ Google Satélite / Híbrido</option>
+                <option value="google_streets">🗺️ Google Maps Carreteras</option>
+                <option value="carto_dark">🌃 Carto Dark (Nocturno)</option>
+                <option value="esri_sat">🏔️ Esri Satelital HD</option>
+                <option value="canvas_esquematico">🎨 Diagrama Esquemático</option>
+              </select>
+            </div>
+            <div class="map-mode-btns">
+              <button id="btnModoCalor" class="btn btn-sm btn-active" title="Riesgo calculado por el Transformer">Predicción Transformer</button>
+              <button id="btnModoHistorico" class="btn btn-sm" title="Densidad histórica de los 1,726 siniestros">Histórico (1,726)</button>
+            </div>
+          </div>
+        </div>
+        <div class="map-wrapper">
+          <!-- Vista Interactiva de Leaflet con Google Maps / Satélite / Dark -->
+          <div id="mapaRealistaCusco" class="mapa-leaflet-view"></div>
+          <!-- Vista de respaldo esquemática en Canvas -->
+          <canvas id="canvasMapaCusco" width="850" height="460" class="canvas-fallback hidden"></canvas>
+          
+          <div class="map-legend">
+            <div class="legend-left">
+              <span class="legend-title">Nivel de Riesgo Vial:</span>
+              <div class="legend-scale">
+                <span class="scale-item item-safe">Bajo (&lt; 35%)</span>
+                <span class="scale-item item-med">Moderado (35-60%)</span>
+                <span class="scale-item item-high">Alto (60-80%)</span>
+                <span class="scale-item item-crit">Crítico (&gt; 80%)</span>
+              </div>
+            </div>
+            <div class="legend-right">
+              <button id="btnCentrarCusco" class="btn btn-sm btn-secondary" title="Centrar mapa en la ciudad de Cusco">
+                🎯 Centrar Cusco
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VISUALIZADOR DE MECANISMO DE ATENCIÓN (SELF & CROSS ATTENTION) -->
+      <div class="card attention-card">
+        <div class="card-header">
+          <div>
+            <h2>Matriz de Pesos de Atención Temporal (Attention Weights Heatmap)</h2>
+            <p class="subtitle">Inspección matemática didáctica del mecanismo <span class="mono">Softmax(Q K^T / &radic;d_k)</span> entre pasos [t-3, t-2, t-1, t]</p>
+          </div>
+          <span class="badge badge-purple">Multi-Head Attention (h=2)</span>
+        </div>
+        <div class="attention-grid">
+          <div class="attn-box">
+            <h4>Encoder Self-Attention (Paso Temporal vs. Paso Temporal)</h4>
+            <div id="matrizAtencionEncoder" class="matrix-heatmap"></div>
+            <p class="matrix-caption">Demuestra cómo el modelo relaciona las condiciones del clima en t-3 con la congestión en t.</p>
+          </div>
+          <div class="attn-box">
+            <h4>Decoder Cross-Attention (Consulta de Salida vs. Memoria Histórica)</h4>
+            <div id="matrizAtencionCross" class="matrix-heatmap"></div>
+            <p class="matrix-caption">Refleja la ponderación de relevancia que el Decoder asigna a cada intervalo histórico para proyectar el riesgo.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: MÉTRICAS FORMALES & BENCHMARK (AG-C101) -->
+  <div id="modalMetricas" class="modal-backdrop hidden">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>Evaluación Experimental: Baseline vs. Transformer (Python Puro)</h3>
+        <button id="btnCerrarModal" class="btn-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">
+          Resultados de validación sobre el conjunto de prueba estratificado con base en los 1,726 siniestros oficiales de Cusco.
+          Cumple con el criterio <strong>AG-C101</strong> de la guía EPIS-AG-PF-001.
+        </p>
+
+        <table class="benchmark-table">
+          <thead>
+            <tr>
+              <th>Modelo Evaluado</th>
+              <th>MAE (Conteo)</th>
+              <th>RMSE (Conteo)</th>
+              <th>ROC-AUC</th>
+              <th>F1-Score</th>
+              <th>Precisión</th>
+              <th>Sensibilidad</th>
+            </tr>
+          </thead>
+          <tbody id="tablaMetricasCuerpo">
+            <!-- Rellenado dinámicamente con JS -->
+          </tbody>
+        </table>
+
+        <div class="benchmark-callout">
+          <strong>Interpretación de Ingeniería Vial:</strong>
+          La arquitectura Transformer reduce el Error Absoluto Medio (MAE) de 1.077 a <strong>0.498</strong> (reducción de error superior al 53%),
+          debido a que captura la correlación temporal no lineal entre lluvias vespertinas y saturación vehicular que una regresión lineal simple ignora.
+        </div>
+
+        <h4 style="margin-top: 1.5rem; margin-bottom: 0.5rem;">Curvas de Pérdida (Loss de Entrenamiento vs. Validación - 20 Épocas)</h4>
+        <div id="curvaLossContenedor" class="loss-chart-container">
+          <canvas id="canvasCurvasLoss" width="700" height="200"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ARQUITECTURA DETALLADA -->
+  <div id="modalArquitectura" class="modal-backdrop hidden">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>Arquitectura Transformer Implementada (Basada en Vaswani et al. 2017)</h3>
+        <button id="btnCerrarModalArqui" class="btn-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="arqui-flow">
+          <div class="arqui-step">
+            <span class="arqui-num">1</span>
+            <strong>Input Embedding & Positional Encoding:</strong> Proyección de las 8 variables físicas viales a d_model=16, sumando funciones seno y coseno sinusoidales.
+          </div>
+          <div class="arqui-step">
+            <span class="arqui-num">2</span>
+            <strong>Encoder Stack (Nx):</strong> 2 bloques secuenciales que contienen Multi-Head Self-Attention (2 cabezas), conexiones residuales (Add), normalización de capa (LayerNorm) y Feed Forward de 32 dimensiones.
+          </div>
+          <div class="arqui-step">
+            <span class="arqui-num">3</span>
+            <strong>Decoder Stack (Nx):</strong> Máscara causal triangular, Multi-Head Cross-Attention conectada con la memoria del Encoder, y Add & Norm.
+          </div>
+          <div class="arqui-step">
+            <span class="arqui-num">4</span>
+            <strong>Cabezas de Salida en Python Puro:</strong> Activación Sigmoide para probabilidad de punto negro (&ge;0.50), Regresión positiva para conteo de accidentes, y Softmax de 4 clases de severidad.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIE DE PÁGINA ACADÉMICO -->
+  <footer class="footer">
+    <div class="container footer-content">
+      <p>Universidad Andina del Cusco | Facultad de Ingeniería y Arquitectura | Escuela Profesional de Ingeniería de Sistemas</p>
+      <p>Asignatura: Inteligencia Artificial (SIS070) | Guía de Proyecto Formativo EPIS-AG-PF-001 | Criterios: AG-C06, AG-C07, AG-C08, AG-C10</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
