@@ -230,7 +230,8 @@ El despliegue de sistemas inteligentes de vigilancia vial debe cumplir de manera
 ## 8. ANEXOS
 
 ### Anexo A: Repositorio del Proyecto y Despliegue Local
-* **Código Fuente Completo:** Estructurado en repositorio Git con semillas deterministas para reproducibilidad.
+* **Repositorio Oficial en GitHub:** https://github.com/Luchi-Marita/prediccion-siniestros-cusco-transformer
+* **Despliegue Web Oficial (GitHub Pages):** https://luchi-marita.github.io/prediccion-siniestros-cusco-transformer/
 * **Instrucción de Ejecución (Zero Dependencies):**
   ```bash
   python servidor.py 8000

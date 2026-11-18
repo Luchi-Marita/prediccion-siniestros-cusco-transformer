@@ -8,6 +8,12 @@
 
 ---
 
+## 🌐 Enlaces Oficiales del Proyecto
+* **Repositorio en GitHub:** https://github.com/Luchi-Marita/prediccion-siniestros-cusco-transformer
+* **Aplicación Desplegada (GitHub Pages):** https://luchi-marita.github.io/prediccion-siniestros-cusco-transformer/
+
+---
+
 ## 📌 1. Descripción del Proyecto
 
 **PrediCusco AI** es un sistema de inteligencia artificial enfocado en la predicción de siniestros de tránsito y detección temprana de puntos críticos viales (*blackspots*) en el área metropolitana y vías interurbanas de la provincia del Cusco. 
@@ -124,7 +130,7 @@ proyecto/
 
 ### Paso 1: Clonar el Repositorio
 ```bash
-git clone https://github.com/usuario/predicusco-ai-transformer.git
+git clone https://github.com/Luchi-Marita/prediccion-siniestros-cusco-transformer.git
 cd predicusco-ai-transformer
 ```
 
