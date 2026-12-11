@@ -1,0 +1,52 @@
+cuadro,categoria,subcategoria,valor_2015
+C1,consecuencia,Total,4994
+C1,consecuencia,Fatal,156
+C1,consecuencia,No fatal,2704
+C1,consecuencia,Solo danos materiales,2134
+C8,mes,Enero,409
+C8,mes,Febrero,327
+C8,mes,Marzo,433
+C8,mes,Abril,506
+C8,mes,Mayo,453
+C8,mes,Junio,509
+C8,mes,Julio,421
+C8,mes,Agosto,383
+C8,mes,Setiembre,372
+C8,mes,Octubre,418
+C8,mes,Noviembre,287
+C8,mes,Diciembre,470
+C8,mes,No identificado,6
+C9,hora,De 08:00 a 14:00,371
+C9,hora,De 14:01 a 20:00,3104
+C9,hora,De 20:01 a 02:00,224
+C9,hora,De 02:01 a 07:59,862
+C9,hora,No identificado,65
+C7,causa,Exceso de velocidad,2348
+C7,causa,Invasion de carril / maniobras no permitidas,922
+C7,causa,Imprudencia del peaton,618
+C7,causa,Ebriedad del conductor,567
+C7,causa,Impericia del conductor,141
+C7,causa,Factor climatico,126
+C7,causa,Falla mecanica,96
+C7,causa,Via en mal estado,92
+C7,causa,Desacato a la senal de transito,91
+C7,causa,Estado de ebriedad del peaton,47
+C7,causa,Cansancio o fatiga del conductor,44
+C7,causa,Deslizamiento de lodo/piedras,36
+C7,causa,Exceso de carga,34
+C7,causa,Falta de iluminacion en la via,26
+C7,causa,Senalizacion defectuosa,15
+C7,causa,Uso del celular/dispositivos,3
+C7,causa,Otro,69
+C7,causa,No identificado,574
+C4,tipo,Choque,1182
+C4,tipo,Atropello,1124
+C4,tipo,Colision,855
+C4,tipo,Despiste y volcadura,517
+C4,tipo,Choque y fuga,391
+C4,tipo,Volcadura (sola),297
+C4,tipo,Caida de pasajero,205
+C4,tipo,Atropello y fuga,159
+C4,tipo,Colision y fuga,133
+C4,tipo,Otro,60
+C4,tipo,Choque y atropello,17

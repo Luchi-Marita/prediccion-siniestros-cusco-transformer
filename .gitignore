@@ -21,3 +21,13 @@ ENV/
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+# Claude Code (configuración de sesión local)
+.claude/
+
+# App móvil Android (Capacitor): dependencias y builds — NO versionar
+app_movil/node_modules/
+app_movil/android/
+
+# Binarios de compilación
+*.apk
