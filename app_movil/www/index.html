@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1220" />
+  <title>PrediCusco AI</title>
+  <link rel="stylesheet" href="leaflet/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">◭</span>
+      <div>
+        <h1>PrediCusco <span>AI</span></h1>
+        <p>Transformer on-device · Siniestros viales Cusco</p>
+      </div>
+    </div>
+    <div id="gpsChip" class="chip chip-off">
+      <span class="dot"></span><span id="gpsText">GPS off</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="card map-card">
+      <div id="map"></div>
+      <button id="btnUbicar" class="fab" title="Centrar en mi ubicación">📍</button>
+    </section>
+
+    <section id="nearestBox" class="card nearest hidden">
+      <div>
+        <p class="muted">Sector más cercano a tu ubicación</p>
+        <p id="nearestName" class="nearest-name">—</p>
+      </div>
+      <div class="nearest-dist"><span id="nearestDist">—</span></div>
+    </section>
+
+    <section class="card">
+      <h2>Parámetros de tráfico &amp; clima</h2>
+
+      <label for="sector">Sector / nodo vial</label>
+      <select id="sector"></select>
+      <p id="sectorDesc" class="muted small"></p>
+
+      <label for="flujo">Flujo vehicular: <b id="flujoVal">2850</b> veh/h</label>
+      <input type="range" id="flujo" min="300" max="4000" step="50" value="2850" />
+
+      <div class="row">
+        <div>
+          <label for="clima">Clima</label>
+          <select id="clima">
+            <option value="despejado">☀️ Despejado</option>
+            <option value="lluvia_ligera">🌧️ Lluvia ligera</option>
+            <option value="lluvia_torrencial" selected>⛈️ Lluvia torrencial</option>
+            <option value="granizada">🧊 Granizada</option>
+            <option value="neblina">🌫️ Neblina densa</option>
+          </select>
+        </div>
+        <div>
+          <label for="calzada">Calzada</label>
+          <select id="calzada">
+            <option value="seca">Seca</option>
+            <option value="humeda">Húmeda</option>
+            <option value="encharcada" selected>Encharcada</option>
+            <option value="resbaladiza_con_baches">Resbaladiza/baches</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="hora">Hora: <b id="horaVal">18</b>:00</label>
+          <input type="range" id="hora" min="0" max="23" step="1" value="18" />
+        </div>
+        <div>
+          <label for="velocidad">Velocidad: <b id="velVal">45</b> km/h</label>
+          <input type="range" id="velocidad" min="10" max="100" step="5" value="45" />
+        </div>
+      </div>
+
+      <label for="dia">Día de la semana</label>
+      <select id="dia">
+        <option value="0">Lunes</option><option value="1">Martes</option>
+        <option value="2">Miércoles</option><option value="3">Jueves</option>
+        <option value="4">Viernes</option><option value="5" selected>Sábado</option>
+        <option value="6">Domingo</option>
+      </select>
+
+      <button id="btnPredecir" class="btn-primary">Ejecutar predicción Transformer</button>
+    </section>
+
+    <section id="resultado" class="card result hidden">
+      <div class="result-head">
+        <div>
+          <p class="muted small">Probabilidad de siniestro</p>
+          <p id="prob" class="prob">—</p>
+        </div>
+        <div id="badge" class="badge">—</div>
+      </div>
+
+      <p class="muted small">Severidad estimada</p>
+      <div id="sevBars" class="bars"></div>
+
+      <div class="metrics">
+        <div><span id="conteo">—</span><small>accidentes estimados</small></div>
+        <div><span id="latms">—</span><small>ms inferencia</small></div>
+      </div>
+
+      <details>
+        <summary>Mapa de atención (decoder → ventana t-3…t)</summary>
+        <div id="heatmap" class="heatmap"></div>
+        <p class="muted small">Extractor congelado: la atención es ilustrativa del mecanismo.</p>
+      </details>
+    </section>
+
+    <footer class="foot">
+      <p>Grupo Piolines · UAC EPIS · SIS070 IA — Modelo en Python puro portado a JS, 100% offline.</p>
+    </footer>
+  </main>
+
+  <script src="leaflet/leaflet.js"></script>
+  <script src="modelo.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

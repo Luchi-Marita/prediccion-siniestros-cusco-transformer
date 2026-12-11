@@ -1,0 +1,14 @@
+{
+  "name": "predicusco-movil",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PrediCusco AI - App móvil Android (Capacitor) con inferencia Transformer on-device y GPS en tiempo real",
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/geolocation": "^6.1.0"
+  }
+}

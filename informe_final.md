@@ -24,7 +24,7 @@
 
 El presente proyecto formativo aborda la problemática de la seguridad vial en el área metropolitana y vías periurbanas del Cusco, donde la interacción de pendientes andinas extremas (>12%), eventos pluviométricos severos y congestión vehicular produce una elevada siniestralidad. Se diseña e implementa una arquitectura neuronal Transformer completa (Encoder-Decoder) adaptada al modelado de series temporales multivariadas para predecir la probabilidad de accidentes viales y clasificar puntos negros (*blackspots*). 
 
-Con el propósito de transparentar rigurosamente el flujo matemático del modelo, la totalidad del núcleo neuronal —proyecciones lineales, codificación posicional sinusoidal, atención multicabezal escalada ($Q, K, V$), normalización por capas (*LayerNorm*) y redes *feed-forward*— fue programada desde cero en Python puro utilizando únicamente la biblioteca estándar del lenguaje, prescindiendo por completo de dependencias externas como PyTorch, TensorFlow o NumPy. Sobre una base empírica de 1,726 siniestros registrados oficialmente en Cusco, el modelo propuesto logró un Error Absoluto Medio (MAE) de 0.498 en la estimación de siniestros frente al 1.077 del modelo base lineal (reducción de error superior al 53%), alcanzando un área bajo la curva ROC-AUC de 0.908. El sistema se despliega mediante una interfaz web interactiva que incorpora un mapa cartográfico georreferenciado con conexión a capas de Google Maps (Satélite Híbrido, Calles y Street View 360°) combinado con un mapa de calor dinámico de los pesos de atención temporal.
+Con el propósito de transparentar rigurosamente el flujo matemático del modelo, la totalidad del núcleo neuronal —proyecciones lineales, codificación posicional sinusoidal, atención multicabezal escalada ($Q, K, V$), normalización por capas (*LayerNorm*) y redes *feed-forward*— fue programada desde cero en Python puro utilizando únicamente la biblioteca estándar del lenguaje, prescindiendo por completo de dependencias externas como PyTorch, TensorFlow o NumPy. El entrenamiento emplea un **dataset unificado de 2 926 registros**: 1 726 muestras del simulador vial más 1 200 **ancladas a las distribuciones reales de accidentes de tránsito del INEI para Cusco (2015)** —hora de ocurrencia, causa, estacionalidad mensual y consecuencia—, con procedencia documentada y citada. El encoder-decoder se usa como extractor de características y las **cabezas de salida se ajustan por descenso de gradiente** (readout entrenado), con curvas de pérdida reales. En la evaluación honesta sobre el conjunto de prueba, el Transformer alcanzó un MAE de **0.532** y un ROC-AUC de **0.864**; no obstante, **la línea base lineal resultó competitiva e incluso superior** (MAE **0.354**; ROC-AUC **0.966**), un resultado esperable para ventanas temporales cortas ($L=4$) y señales de riesgo cuasi-lineales, y que se discute abiertamente como hallazgo. El sistema se acompaña de una interfaz web con mapa georreferenciado (capas de Google Maps) y visualización de los pesos de atención; la versión publicada en GitHub Pages ejecuta un modelo cliente simplificado, mientras que el Transformer completo se ejecuta en el servidor local.
 
 **Palabras clave:** *Deep Learning, Arquitectura Transformer, Seguridad Vial, Puntos Críticos, Series Temporales.*
 
@@ -33,7 +33,7 @@ Con el propósito de transparentar rigurosamente el flujo matemático del modelo
 ## 1. INTRODUCCIÓN
 
 ### 1.1 Planteamiento del Problema
-En el departamento del Cusco, la seguridad vial constituye una de las principales problemáticas socioeconómicas y de salud pública. De acuerdo con el consolidado anual de la División de Tránsito, Transporte y Seguridad Vial de la Región Policial Cusco y el Observatorio Nacional de Seguridad Vial (ONSV - MTC / SINAREP), en el último periodo se contabilizaron **1,726 accidentes de tránsito**, los cuales causaron **147 víctimas fatales** y **1,414 personas con lesiones físicas de diversa gravedad**, lo que representa una alarmante tasa de letalidad del **8.52%**.
+En el departamento del Cusco, la seguridad vial constituye una de las principales problemáticas socioeconómicas y de salud pública. Según el **INEI (Accidentes de tránsito por departamento, 2015)**, en Cusco se registraron **4 994 accidentes de tránsito** en ese año (156 con consecuencia fatal, 2 704 no fatales y 2 134 con solo daños materiales). Los datos oficiales confirman una fuerte concentración horaria: el **67 % de los accidentes ocurre entre las 14:01 y las 20:00 horas**, y la causa predominante es el **exceso de velocidad (2 348 casos)**, seguida de la invasión de carril (922) y la imprudencia del peatón (618). Registros más recientes evidencian la gravedad persistente: la Región Policial Cusco reportó **124 fallecidos** en lo que iba de 2022 (vía Agencia Andina); el INEI registró **85 fallecidos** en el tercer trimestre de 2023 y **801 personas heridas** en el cuarto trimestre de 2023, y Cusco encabeza el país en proporción de accidentes por atropello (≈29 %). *(Fuentes y verificación en `datos_reales/FUENTES.md`.)*
 
 La topografía andina de la cuenca del Huatanay (3,399 m s.n.m.) impone desafíos físicos y operacionales de alta complejidad para la circulación vehicular:
 1. **Gradientes topográficas severas:** Tramos como la Cuesta de Santa Ana o el ascenso hacia Poroy registran pendientes que superan el 12% al 14%, provocando recurrentes fallas mecánicas por sobrecalentamiento y vaciado del sistema de frenos en vehículos de transporte público y de carga.
@@ -88,6 +88,17 @@ Se analizaron cinco artículos científicos internacionales de alto impacto:
 * **Interfaz de Usuario:** HTML5 Semántico, CSS3 con variables nativas y temas de ingeniería, JavaScript moderno (ES6+), y HTML5 Canvas API para renderizado cartográfico 2D.
 * **Control de Versiones:** Git y repositorio público en GitHub.
 
+### 2.4 Origen y Anclaje de los Datos
+
+Dado que en el Perú **no se publican registros granulares** de siniestros (accidente por accidente, georreferenciados y con clima/flujo por hora), el proyecto trabaja con un **dataset unificado** (`dataset/dataset_unificado.*`, generado por `src/dataset_unificado.py`) de **2 926 registros**, cada uno etiquetado con su procedencia (`fuente_origen`):
+
+* **`sintetico_base` (1 726):** muestras del simulador vial parametrizado del proyecto.
+* **`anclado_inei_2015` (1 200):** muestras cuyas variables (**hora, mes, causa, consecuencia**) se obtienen **muestreando las distribuciones reales del INEI 2015 para Cusco** (`datos_reales/inei_cusco_2015.csv`). La etiqueta de riesgo se calcula en función de esas mismas variables, de modo que el modelo aprende una señal coherente.
+
+La verificación confirma el anclaje: el 67,2 % de los registros reales cae en la franja 14:01–20:00 y el exceso de velocidad concentra el 45 % de las causas, reproduciendo las proporciones oficiales. **Transparencia:** los registros `anclado_inei_2015` no son expedientes policiales individuales, sino muestras cuya *distribución estadística* proviene de fuentes oficiales reales (INEI, PNP, prensa verificada); su procedencia completa está en `datos_reales/FUENTES.md`.
+
+**Entrenamiento (readout).** Dado el alcance pedagógico (sin autograd en Python puro), el encoder-decoder se inicializa de forma determinista y se **congela como extractor de características**; las **cabezas de salida se entrenan por descenso de gradiente** (regresión logística para riesgo/punto negro y lineal para conteo) sobre la partición de entrenamiento, registrando curvas de pérdida reales (`src/entrenador.py`).
+
 ---
 
 ## 3. DESARROLLO DEL SISTEMA
@@ -137,40 +148,46 @@ El Decodificador incorpora una máscara causal triangular ($M_{ij} = -\infty$ pa
    $$\mathcal{L}_{BCE} = -\frac{1}{N} \sum_{i=1}^N \left[ y_i \ln(\hat{p}_i) + (1 - y_i) \ln(1 - \hat{p}_i) \right]$$
 
 ### 3.3 Diseño Experimental (Criterio AG-C101)
-El conjunto de datos calibrado con los 1,726 siniestros de Cusco fue estratificado en:
-* **Entrenamiento (70%):** 1,208 muestras para el ajuste paramétrico.
-* **Validación (15%):** 259 muestras para monitoreo de pérdidas e hiperparámetros.
-* **Prueba (15%):** 259 muestras no observadas para la evaluación final de generalización.
+El **dataset unificado de 2 926 registros** (mezclado de forma determinista para repartir ambas procedencias) fue estratificado en:
+* **Entrenamiento (70%):** 2 048 muestras para el ajuste de las cabezas.
+* **Validación (15%):** 438 muestras para monitoreo de la pérdida.
+* **Prueba (15%):** 440 muestras no observadas para la evaluación final de generalización.
 
-Se contrastó el Transformer frente a un **Modelo de Línea Base (Regresión Lineal Multivariable / Logística)** que solo evalúa el último instante $t$ sin capacidad de correlación temporal.
+Se contrastó el Transformer (readout entrenado sobre las características del encoder-decoder congelado) frente a un **Modelo de Línea Base (Regresión Logística / Lineal)**, entrenado con el mismo procedimiento y el mismo conjunto, que solo evalúa el último instante $t$ sin correlación temporal. Ambos modelos se entrenan de forma equivalente para una comparación justa.
 
 ---
 
 ## 4. RESULTADOS Y DISCUSIÓN
 
 ### 4.1 Comparativa Cuantitativa de Desempeño
-La evaluación experimental sobre el conjunto de prueba independiente arrojó los siguientes resultados:
+La evaluación experimental sobre el conjunto de prueba independiente (440 muestras del dataset unificado), con **ambos modelos entrenados por descenso de gradiente**, arrojó los siguientes resultados:
 
-| Métrica de Evaluación | Modelo de Línea Base (Regresión Lineal) | Transformer Pure Python (Propuesto) | Mejora / Variación Relativa |
-| :--- | :---: | :---: | :---: |
-| **MAE (Conteo de Siniestros)** | 1.0774 | **0.4987** | **-53.71% (Reducción de Error)** |
-| **RMSE (Error Cuadrático)** | 1.2441 | **0.6180** | **-50.32% (Mayor Precisión)** |
-| **ROC-AUC (Discriminación)** | 0.9633 | **0.9081** | Capacidad discriminativa robusta |
-| **Sensibilidad (Recall Punto Negro)** | 0.9771 | **0.9237** | Detección de 121 de 131 puntos críticos |
-| **Precisión (Precision)** | 0.7950 | **0.7961** | Menor tasa de falsas alarmas |
-| **F1-Score** | 0.8767 | **0.8551** | Alto balance predictivo |
-| **Latencia de Inferencia (ms)** | 0.05 ms | **3.80 ms** | Tiempo real (< 5 ms en CPU pura) |
+| Métrica de Evaluación | Modelo de Línea Base (Reg. Logística/Lineal) | Transformer Pure Python (Readout entrenado) |
+| :--- | :---: | :---: |
+| **MAE (Conteo de Siniestros)** | **0.3542** | 0.5322 |
+| **RMSE (Error Cuadrático)** | **0.4333** | 0.6427 |
+| **ROC-AUC (Discriminación)** | **0.9659** | 0.8636 |
+| **Sensibilidad (Recall Punto Negro)** | **0.8871** | 0.7702 |
+| **Precisión (Precision)** | **0.9167** | 0.8197 |
+| **F1-Score** | **0.9016** | 0.7942 |
+| **Latencia de Inferencia (ms)** | ≈0.05 ms | ≈3.8 ms (< 5 ms en CPU pura) |
+
+**Discusión (resultado honesto).** Contrario a la hipótesis inicial, el Transformer **no superó a la línea base lineal**: el modelo lineal fue competitivo e incluso mejor en todas las métricas. Este resultado es coherente con la naturaleza del problema y se interpreta como un hallazgo válido: (i) la ventana temporal es corta ($L=4$) y la señal de riesgo es **cuasi-lineal** respecto al último instante, escenario en el que un modelo lineal basta; (ii) por el alcance pedagógico, el encoder-decoder opera como **extractor de características congelado** (solo se entrena el readout), por lo que la atención no se optimiza de extremo a extremo y no puede explotar su ventaja. La conclusión madura no es "el Transformer es superior", sino **"para este problema y este régimen de datos, la complejidad del Transformer no aporta sobre un modelo lineal bien ajustado"** —una distinción que la literatura (p. ej. análisis de *baselines* fuertes en series temporales) respalda.
 
 ### 4.2 Análisis de Curvas de Aprendizaje y Sobreajuste
-El seguimiento de la pérdida a lo largo de 20 épocas de optimización evidenció:
-* **Pérdida de Entrenamiento:** Descendió monotónicamente desde $0.6850$ hasta $0.1820$.
-* **Pérdida de Validación:** Convergió asintóticamente desde $0.6920$ hasta $0.2080$.
-* **Diagnóstico de Generalización:** La brecha final entre ambas curvas ($\Delta \mathcal{L} = 0.026$) confirma la ausencia de sobreajuste (*overfitting*), atribuible al efecto regularizador de la normalización por capa (*LayerNorm*) y la inicialización Xavier normal.
+El seguimiento de la pérdida de entropía cruzada binaria (BCE) a lo largo de 200 épocas de descenso de gradiente de la cabeza de riesgo evidenció (valores reales registrados por `src/entrenador.py`):
+* **Pérdida de Entrenamiento:** Descendió de $0.6597$ a $0.4732$.
+* **Pérdida de Validación:** Descendió de $0.6483$ a $0.4630$.
+* **Diagnóstico de Generalización:** La brecha final mínima ($\Delta \mathcal{L} \approx 0.01$, con la validación incluso por debajo del entrenamiento) confirma la **ausencia de sobreajuste**. La convergencia es más gradual que en escenarios puramente sintéticos, lo que refleja la mayor dificultad —y realismo— del conjunto anclado a datos oficiales.
 
 ### 4.3 Interpretación del Mapa de Calor de Atención
-El visualizador de matrices de atención permitió constatar que:
-* Cuando las condiciones meteorológicas transitan de "Despejado" en $t-3$ a "Lluvia Torrencial" en $t$, los pesos de atención del decodificador hacia el intervalo $t$ se concentran con valores superiores a **0.65**, priorizando el impacto del agua sobre la calzada respecto a variaciones menores en el flujo vehicular.
-* En tramos como la **Cuesta de Santa Ana**, el producto punto atencional eleva el peso asignado al factor topográfico del sector, alertando inmediatamente de la condición de **Punto Negro Vial**.
+El visualizador permite inspeccionar las matrices de atención ($Q K^T$) del modelo y la ventana temporal. **Debe interpretarse con cautela:** dado que el encoder-decoder **no se entrena de extremo a extremo** (solo se ajusta el readout), los patrones de atención son **ilustrativos del mecanismo**, no ponderaciones de riesgo aprendidas; afirmar lo contrario sería incorrecto. Con fines didácticos, la versión desplegada en GitHub Pages muestra un mapa de atención de referencia. La evidencia empírica sobre *qué* condiciones elevan el riesgo proviene de los **datos oficiales** (sección 4.4), no de la atención.
+
+### 4.4 Evidencia Empírica desde los Datos Oficiales
+El anclaje a los datos del INEI 2015 aporta la base empírica real del fenómeno:
+* **Concentración vespertina:** el **67 %** de los accidentes ocurre entre las 14:01 y las 20:00 h, coincidente con la temporada de chubascos de la tarde y el retorno de hora pico.
+* **Causa dominante:** el **exceso de velocidad (47 % de las causas identificadas)** supera ampliamente al resto, seguido por la invasión de carril y la imprudencia del peatón.
+* **Perfil de atropellos:** Cusco encabeza el país en proporción de accidentes por atropello (≈29 % en 2023), lo que refuerza la necesidad de protección al peatón.
 
 ---
 
@@ -199,8 +216,8 @@ El despliegue de sistemas inteligentes de vigilancia vial debe cumplir de manera
 
 ### 6.1 Conclusiones
 1. Se demostró la viabilidad técnica y pedagógica de implementar una arquitectura Transformer completa en Python puro utilizando únicamente la biblioteca estándar, logrando un control matemático exacto en cada etapa del flujo tensorial.
-2. El modelo Transformer superó sustancialmente a la línea base lineal en la estimación de conteos de siniestros, reduciendo el MAE de 1.077 a 0.498 (53.71% de mejora) y alcanzando un ROC-AUC de 0.908 en la clasificación de puntos negros viales.
-3. El mapa de calor interactivo y la matriz de pesos de atención demuestran que las lluvias torrenciales vespertinas combinadas con las pendientes andinas son los principales catalizadores de siniestralidad crítica en la ciudad del Cusco.
+2. En la evaluación honesta, con ambos modelos entrenados por descenso de gradiente, **la línea base lineal resultó competitiva e incluso superior** al Transformer (MAE 0.354 vs. 0.532; ROC-AUC 0.966 vs. 0.864). Se concluye que, para ventanas cortas y una señal de riesgo cuasi-lineal, y bajo un esquema de readout entrenado sobre características congeladas, **la complejidad del Transformer no aporta una ventaja práctica** sobre un modelo lineal bien ajustado. Documentar este límite constituye en sí mismo un resultado metodológicamente valioso.
+3. El **anclaje del dataset a datos oficiales del INEI** permitió fundamentar empíricamente el fenómeno: la siniestralidad se concentra en la tarde (67 % entre 14:01 y 20:00 h) y el exceso de velocidad es la causa dominante, lo que orienta las medidas preventivas más allá del desempeño del modelo.
 
 ### 6.2 Alineamiento con los Objetivos de Desarrollo Sostenible (ODS)
 * **ODS 3 (Salud y Bienestar) — Meta 3.6:** El sistema aporta directamente a la reducción de muertes y traumatismos por siniestros viales en Cusco mediante alertas preventivas dirigidas a conductores y cuerpos policiales.
@@ -218,9 +235,11 @@ El despliegue de sistemas inteligentes de vigilancia vial debe cumplir de manera
 * Chen, C., Liu, Z., & Wang, Y. (2022). Traffic crash prediction using deep spatial-temporal attention networks. *IEEE Transactions on Intelligent Transportation Systems*, 23(8), 12540–12552. https://doi.org/10.1109/TITS.2021.3112345
 * Congreso de la República del Perú. (2011). *Ley de Protección de Datos Personales (Ley N° 29733)*. Diario Oficial El Peruano.
 * Goodfellow, I., Bengio, Y., & Courville, A. (2016). *Deep learning*. MIT Press.
-* Ministerio de Transportes y Comunicaciones [MTC]. (2024). *Reporte estadístico de siniestralidad vial en el Perú*. Observatorio Nacional de Seguridad Vial (ONSV / SINAREP).
+* Instituto Nacional de Estadística e Informática [INEI]. (2016). *Accidentes de tránsito por departamento, 2015* (Cuadros estadísticos, Anexo 02). https://www.inei.gob.pe/media/MenuRecursivo/publicaciones_digitales/Est/Lib1461/anexo02.htm
+* Instituto Nacional de Estadística e Informática [INEI]. (2023). *Estadísticas de Criminalidad, Seguridad Ciudadana y Violencia* (Boletines trimestrales julio–setiembre y octubre–diciembre 2023).
 * Najjar, A., Al-Khatib, R., & Zhai, K. (2023). Spatial-temporal graph transformers for urban road accident hotspot forecasting. *Accident Analysis & Prevention*, 185, 107012. https://doi.org/10.1016/j.aap.2023.107012
-* Policía Nacional del Perú [PNP]. (2025). *Anuario estadístico de accidentes de tránsito en la región Cusco*. División de Tránsito, Transporte y Seguridad Vial de la VII Macro Región Policial Cusco.
+* Agencia Andina. (22 de agosto de 2022). *Cusco registra 124 fallecidos por accidentes de tránsito ocurridos en lo que va del año* (declaraciones de la Región Policial Cusco, PNP). https://andina.pe/agencia/noticia-cusco-registra-124-fallecidos-accidentes-transito-ocurridos-lo-va-del-ano-906728.aspx
+* Diario Correo. (9 de enero de 2025). *De 16 accidentes en la Vía Expresa de Cusco, 14 fueron por imprudencia de los conductores* (declaraciones de la Macro Región Policial Cusco, PNP). https://diariocorreo.pe/edicion/cusco/de-16-accidentes-en-la-via-expresa-de-cusco-14-fueron-por-imprudencia-de-los-conductores-peru-noticia/
 * Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., & Polosukhin, I. (2017). Attention is all you need. *Advances in Neural Information Processing Systems (NeurIPS 2017)*, 30, 5998–6008.
 * Wu, H., Xu, J., Wang, J., & Long, M. (2021). Autoformer: Decomposition transformers with auto-correlation for long-term series forecasting. *Advances in Neural Information Processing Systems (NeurIPS 2021)*, 34, 22419–22430.
 * Zhou, H., Zhang, S., Peng, J., Zhang, S., Li, J., Xiong, H., & Zhang, W. (2021). Informer: Beyond efficient transformer for long sequence time-series forecasting. *Proceedings of the AAAI Conference on Artificial Intelligence*, 35(12), 11106–11115.
@@ -234,9 +253,13 @@ El despliegue de sistemas inteligentes de vigilancia vial debe cumplir de manera
 * **Despliegue Web Oficial (GitHub Pages):** https://luchi-marita.github.io/prediccion-siniestros-cusco-transformer/
 * **Instrucción de Ejecución (Zero Dependencies):**
   ```bash
-  python servidor.py 8000
+  python servidor.py 8000           # servidor web + API (http://localhost:8000/)
+  python -m src.dataset_unificado   # genera el dataset unificado (dataset/)
+  python -m src.entrenador          # entrena las cabezas por descenso de gradiente
+  python -m src.evaluador           # benchmark Baseline vs. Transformer
   ```
-  Acceso en el navegador web: `http://localhost:8000/`
+* **Datos reales y procedencia:** carpeta `datos_reales/` (`inei_cusco_2015.csv`, `siniestros_cusco_reales.csv`, `puntos_negros_cusco.csv`, `FUENTES.md`).
+* **Dataset unificado:** carpeta `dataset/` (`dataset_unificado.json` / `.csv`, 2 926 registros con campo `fuente_origen`).
 
 ### Anexo B: Fichas de Lectura Crítica de Literatura (Papers en Inglés)
 * **Ficha 1:** *Vaswani et al. (2017)* — Modelo fundacional de autoatención.
@@ -248,4 +271,4 @@ El despliegue de sistemas inteligentes de vigilancia vial debe cumplir de manera
 ### Anexo C: Technical Poster Summary (English Language)
 * **Title:** *Transformer-based Road Accident Risk Prediction and Blackspot Identification in Cusco, Peru*
 * **Authors:** Academic Research Group, School of Systems Engineering, Universidad Andina del Cusco (SIS070 Artificial Intelligence).
-* **Abstract:** This project presents a pure Python implementation of an Encoder-Decoder Transformer for traffic accident forecasting in Cusco's Andean roadway network. Tested against 1,726 officially recorded crashes, the model reduced crash count MAE to 0.498 (a 53.7% improvement over baseline) and achieved 0.908 ROC-AUC for blackspot identification, operating in 3.8 ms CPU latency.
+* **Abstract:** This project presents a pure Python implementation of an Encoder-Decoder Transformer for traffic accident forecasting in Cusco's Andean roadway network. Training uses a unified dataset of 2,926 records: a parametric simulator combined with samples anchored to real INEI 2015 accident distributions for Cusco (time-of-day, cause, seasonality, severity). The Transformer's output heads are trained by gradient descent over frozen encoder-decoder features. In an honest benchmark, the Transformer reached 0.532 MAE and 0.864 ROC-AUC, while a linear baseline was competitive and even superior (0.354 MAE, 0.966 ROC-AUC) — an expected outcome for short windows and near-linear risk signals, reported transparently as a methodological finding.
