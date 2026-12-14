@@ -1,0 +1,1079 @@
+{
+  "meta": {
+    "descripcion": "Pesos de las cabezas de salida ajustados por descenso de gradiente en Python puro.",
+    "enfoque": "Encoder-Decoder Transformer congelado (extractor de caracteristicas) + readout entrenado.",
+    "semilla": 42,
+    "epocas_logistica": 200,
+    "epocas_lineal": 400,
+    "lr_logistica": 0.3,
+    "lr_lineal": 0.03,
+    "n_train": 2048,
+    "n_val": 438
+  },
+  "transformer_heads": {
+    "w_riesgo": [
+      -1.145355,
+      3.179982,
+      0.441622,
+      2.326511,
+      -0.658161,
+      -2.088813,
+      -1.428451,
+      2.033159,
+      -0.597546,
+      1.656372,
+      0.54652,
+      -0.730885,
+      2.640953,
+      0.199171,
+      -3.164695,
+      1.254317
+    ],
+    "b_riesgo": 1.683266,
+    "w_conteo": [
+      -0.556106,
+      1.945725,
+      0.346545,
+      0.698546,
+      -0.287063,
+      -1.297723,
+      -1.006586,
+      0.763641,
+      -0.466277,
+      0.442389,
+      0.279195,
+      -0.012092,
+      1.330951,
+      0.255109,
+      -0.98736,
+      1.27303
+    ],
+    "b_conteo": 3.210903
+  },
+  "baseline": {
+    "w_logit": [
+      4.606808,
+      5.843985,
+      6.447417,
+      -0.145085,
+      0.519074,
+      -0.371245,
+      6.138817,
+      8.806396
+    ],
+    "b_logit": -12.591629,
+    "w_conteo": [
+      1.004649,
+      1.257547,
+      1.160458,
+      -0.00343,
+      0.102551,
+      -0.056227,
+      1.054603,
+      1.940605
+    ],
+    "b_conteo": -0.166725
+  },
+  "curvas_aprendizaje": [
+    {
+      "epoca": 1,
+      "loss_entrenamiento": 0.6597,
+      "loss_validacion": 0.6483
+    },
+    {
+      "epoca": 2,
+      "loss_entrenamiento": 0.6397,
+      "loss_validacion": 0.6232
+    },
+    {
+      "epoca": 3,
+      "loss_entrenamiento": 0.6259,
+      "loss_validacion": 0.6067
+    },
+    {
+      "epoca": 4,
+      "loss_entrenamiento": 0.6157,
+      "loss_validacion": 0.5949
+    },
+    {
+      "epoca": 5,
+      "loss_entrenamiento": 0.6078,
+      "loss_validacion": 0.5861
+    },
+    {
+      "epoca": 6,
+      "loss_entrenamiento": 0.6016,
+      "loss_validacion": 0.5792
+    },
+    {
+      "epoca": 7,
+      "loss_entrenamiento": 0.5964,
+      "loss_validacion": 0.5736
+    },
+    {
+      "epoca": 8,
+      "loss_entrenamiento": 0.5921,
+      "loss_validacion": 0.5689
+    },
+    {
+      "epoca": 9,
+      "loss_entrenamiento": 0.5883,
+      "loss_validacion": 0.5649
+    },
+    {
+      "epoca": 10,
+      "loss_entrenamiento": 0.5849,
+      "loss_validacion": 0.5614
+    },
+    {
+      "epoca": 11,
+      "loss_entrenamiento": 0.5818,
+      "loss_validacion": 0.5583
+    },
+    {
+      "epoca": 12,
+      "loss_entrenamiento": 0.579,
+      "loss_validacion": 0.5555
+    },
+    {
+      "epoca": 13,
+      "loss_entrenamiento": 0.5764,
+      "loss_validacion": 0.5529
+    },
+    {
+      "epoca": 14,
+      "loss_entrenamiento": 0.5739,
+      "loss_validacion": 0.5506
+    },
+    {
+      "epoca": 15,
+      "loss_entrenamiento": 0.5716,
+      "loss_validacion": 0.5484
+    },
+    {
+      "epoca": 16,
+      "loss_entrenamiento": 0.5694,
+      "loss_validacion": 0.5463
+    },
+    {
+      "epoca": 17,
+      "loss_entrenamiento": 0.5673,
+      "loss_validacion": 0.5444
+    },
+    {
+      "epoca": 18,
+      "loss_entrenamiento": 0.5652,
+      "loss_validacion": 0.5425
+    },
+    {
+      "epoca": 19,
+      "loss_entrenamiento": 0.5633,
+      "loss_validacion": 0.5408
+    },
+    {
+      "epoca": 20,
+      "loss_entrenamiento": 0.5614,
+      "loss_validacion": 0.5391
+    },
+    {
+      "epoca": 21,
+      "loss_entrenamiento": 0.5596,
+      "loss_validacion": 0.5375
+    },
+    {
+      "epoca": 22,
+      "loss_entrenamiento": 0.5579,
+      "loss_validacion": 0.536
+    },
+    {
+      "epoca": 23,
+      "loss_entrenamiento": 0.5562,
+      "loss_validacion": 0.5345
+    },
+    {
+      "epoca": 24,
+      "loss_entrenamiento": 0.5546,
+      "loss_validacion": 0.5331
+    },
+    {
+      "epoca": 25,
+      "loss_entrenamiento": 0.553,
+      "loss_validacion": 0.5317
+    },
+    {
+      "epoca": 26,
+      "loss_entrenamiento": 0.5515,
+      "loss_validacion": 0.5304
+    },
+    {
+      "epoca": 27,
+      "loss_entrenamiento": 0.55,
+      "loss_validacion": 0.5291
+    },
+    {
+      "epoca": 28,
+      "loss_entrenamiento": 0.5485,
+      "loss_validacion": 0.5279
+    },
+    {
+      "epoca": 29,
+      "loss_entrenamiento": 0.5471,
+      "loss_validacion": 0.5267
+    },
+    {
+      "epoca": 30,
+      "loss_entrenamiento": 0.5458,
+      "loss_validacion": 0.5255
+    },
+    {
+      "epoca": 31,
+      "loss_entrenamiento": 0.5445,
+      "loss_validacion": 0.5244
+    },
+    {
+      "epoca": 32,
+      "loss_entrenamiento": 0.5432,
+      "loss_validacion": 0.5233
+    },
+    {
+      "epoca": 33,
+      "loss_entrenamiento": 0.5419,
+      "loss_validacion": 0.5223
+    },
+    {
+      "epoca": 34,
+      "loss_entrenamiento": 0.5407,
+      "loss_validacion": 0.5212
+    },
+    {
+      "epoca": 35,
+      "loss_entrenamiento": 0.5395,
+      "loss_validacion": 0.5202
+    },
+    {
+      "epoca": 36,
+      "loss_entrenamiento": 0.5384,
+      "loss_validacion": 0.5192
+    },
+    {
+      "epoca": 37,
+      "loss_entrenamiento": 0.5372,
+      "loss_validacion": 0.5183
+    },
+    {
+      "epoca": 38,
+      "loss_entrenamiento": 0.5361,
+      "loss_validacion": 0.5174
+    },
+    {
+      "epoca": 39,
+      "loss_entrenamiento": 0.5351,
+      "loss_validacion": 0.5165
+    },
+    {
+      "epoca": 40,
+      "loss_entrenamiento": 0.534,
+      "loss_validacion": 0.5156
+    },
+    {
+      "epoca": 41,
+      "loss_entrenamiento": 0.533,
+      "loss_validacion": 0.5147
+    },
+    {
+      "epoca": 42,
+      "loss_entrenamiento": 0.532,
+      "loss_validacion": 0.5139
+    },
+    {
+      "epoca": 43,
+      "loss_entrenamiento": 0.5311,
+      "loss_validacion": 0.5131
+    },
+    {
+      "epoca": 44,
+      "loss_entrenamiento": 0.5301,
+      "loss_validacion": 0.5123
+    },
+    {
+      "epoca": 45,
+      "loss_entrenamiento": 0.5292,
+      "loss_validacion": 0.5115
+    },
+    {
+      "epoca": 46,
+      "loss_entrenamiento": 0.5283,
+      "loss_validacion": 0.5107
+    },
+    {
+      "epoca": 47,
+      "loss_entrenamiento": 0.5274,
+      "loss_validacion": 0.51
+    },
+    {
+      "epoca": 48,
+      "loss_entrenamiento": 0.5265,
+      "loss_validacion": 0.5092
+    },
+    {
+      "epoca": 49,
+      "loss_entrenamiento": 0.5257,
+      "loss_validacion": 0.5085
+    },
+    {
+      "epoca": 50,
+      "loss_entrenamiento": 0.5249,
+      "loss_validacion": 0.5078
+    },
+    {
+      "epoca": 51,
+      "loss_entrenamiento": 0.5241,
+      "loss_validacion": 0.5071
+    },
+    {
+      "epoca": 52,
+      "loss_entrenamiento": 0.5233,
+      "loss_validacion": 0.5064
+    },
+    {
+      "epoca": 53,
+      "loss_entrenamiento": 0.5225,
+      "loss_validacion": 0.5058
+    },
+    {
+      "epoca": 54,
+      "loss_entrenamiento": 0.5217,
+      "loss_validacion": 0.5051
+    },
+    {
+      "epoca": 55,
+      "loss_entrenamiento": 0.521,
+      "loss_validacion": 0.5045
+    },
+    {
+      "epoca": 56,
+      "loss_entrenamiento": 0.5203,
+      "loss_validacion": 0.5039
+    },
+    {
+      "epoca": 57,
+      "loss_entrenamiento": 0.5195,
+      "loss_validacion": 0.5033
+    },
+    {
+      "epoca": 58,
+      "loss_entrenamiento": 0.5188,
+      "loss_validacion": 0.5027
+    },
+    {
+      "epoca": 59,
+      "loss_entrenamiento": 0.5182,
+      "loss_validacion": 0.5021
+    },
+    {
+      "epoca": 60,
+      "loss_entrenamiento": 0.5175,
+      "loss_validacion": 0.5015
+    },
+    {
+      "epoca": 61,
+      "loss_entrenamiento": 0.5168,
+      "loss_validacion": 0.5009
+    },
+    {
+      "epoca": 62,
+      "loss_entrenamiento": 0.5162,
+      "loss_validacion": 0.5004
+    },
+    {
+      "epoca": 63,
+      "loss_entrenamiento": 0.5155,
+      "loss_validacion": 0.4998
+    },
+    {
+      "epoca": 64,
+      "loss_entrenamiento": 0.5149,
+      "loss_validacion": 0.4993
+    },
+    {
+      "epoca": 65,
+      "loss_entrenamiento": 0.5143,
+      "loss_validacion": 0.4988
+    },
+    {
+      "epoca": 66,
+      "loss_entrenamiento": 0.5137,
+      "loss_validacion": 0.4983
+    },
+    {
+      "epoca": 67,
+      "loss_entrenamiento": 0.5131,
+      "loss_validacion": 0.4978
+    },
+    {
+      "epoca": 68,
+      "loss_entrenamiento": 0.5125,
+      "loss_validacion": 0.4973
+    },
+    {
+      "epoca": 69,
+      "loss_entrenamiento": 0.5119,
+      "loss_validacion": 0.4968
+    },
+    {
+      "epoca": 70,
+      "loss_entrenamiento": 0.5114,
+      "loss_validacion": 0.4963
+    },
+    {
+      "epoca": 71,
+      "loss_entrenamiento": 0.5108,
+      "loss_validacion": 0.4958
+    },
+    {
+      "epoca": 72,
+      "loss_entrenamiento": 0.5103,
+      "loss_validacion": 0.4953
+    },
+    {
+      "epoca": 73,
+      "loss_entrenamiento": 0.5097,
+      "loss_validacion": 0.4949
+    },
+    {
+      "epoca": 74,
+      "loss_entrenamiento": 0.5092,
+      "loss_validacion": 0.4944
+    },
+    {
+      "epoca": 75,
+      "loss_entrenamiento": 0.5087,
+      "loss_validacion": 0.494
+    },
+    {
+      "epoca": 76,
+      "loss_entrenamiento": 0.5082,
+      "loss_validacion": 0.4935
+    },
+    {
+      "epoca": 77,
+      "loss_entrenamiento": 0.5077,
+      "loss_validacion": 0.4931
+    },
+    {
+      "epoca": 78,
+      "loss_entrenamiento": 0.5072,
+      "loss_validacion": 0.4927
+    },
+    {
+      "epoca": 79,
+      "loss_entrenamiento": 0.5067,
+      "loss_validacion": 0.4922
+    },
+    {
+      "epoca": 80,
+      "loss_entrenamiento": 0.5062,
+      "loss_validacion": 0.4918
+    },
+    {
+      "epoca": 81,
+      "loss_entrenamiento": 0.5057,
+      "loss_validacion": 0.4914
+    },
+    {
+      "epoca": 82,
+      "loss_entrenamiento": 0.5053,
+      "loss_validacion": 0.491
+    },
+    {
+      "epoca": 83,
+      "loss_entrenamiento": 0.5048,
+      "loss_validacion": 0.4906
+    },
+    {
+      "epoca": 84,
+      "loss_entrenamiento": 0.5043,
+      "loss_validacion": 0.4902
+    },
+    {
+      "epoca": 85,
+      "loss_entrenamiento": 0.5039,
+      "loss_validacion": 0.4898
+    },
+    {
+      "epoca": 86,
+      "loss_entrenamiento": 0.5034,
+      "loss_validacion": 0.4894
+    },
+    {
+      "epoca": 87,
+      "loss_entrenamiento": 0.503,
+      "loss_validacion": 0.4891
+    },
+    {
+      "epoca": 88,
+      "loss_entrenamiento": 0.5026,
+      "loss_validacion": 0.4887
+    },
+    {
+      "epoca": 89,
+      "loss_entrenamiento": 0.5022,
+      "loss_validacion": 0.4883
+    },
+    {
+      "epoca": 90,
+      "loss_entrenamiento": 0.5017,
+      "loss_validacion": 0.488
+    },
+    {
+      "epoca": 91,
+      "loss_entrenamiento": 0.5013,
+      "loss_validacion": 0.4876
+    },
+    {
+      "epoca": 92,
+      "loss_entrenamiento": 0.5009,
+      "loss_validacion": 0.4873
+    },
+    {
+      "epoca": 93,
+      "loss_entrenamiento": 0.5005,
+      "loss_validacion": 0.4869
+    },
+    {
+      "epoca": 94,
+      "loss_entrenamiento": 0.5001,
+      "loss_validacion": 0.4866
+    },
+    {
+      "epoca": 95,
+      "loss_entrenamiento": 0.4997,
+      "loss_validacion": 0.4862
+    },
+    {
+      "epoca": 96,
+      "loss_entrenamiento": 0.4993,
+      "loss_validacion": 0.4859
+    },
+    {
+      "epoca": 97,
+      "loss_entrenamiento": 0.4989,
+      "loss_validacion": 0.4855
+    },
+    {
+      "epoca": 98,
+      "loss_entrenamiento": 0.4986,
+      "loss_validacion": 0.4852
+    },
+    {
+      "epoca": 99,
+      "loss_entrenamiento": 0.4982,
+      "loss_validacion": 0.4849
+    },
+    {
+      "epoca": 100,
+      "loss_entrenamiento": 0.4978,
+      "loss_validacion": 0.4846
+    },
+    {
+      "epoca": 101,
+      "loss_entrenamiento": 0.4974,
+      "loss_validacion": 0.4842
+    },
+    {
+      "epoca": 102,
+      "loss_entrenamiento": 0.4971,
+      "loss_validacion": 0.4839
+    },
+    {
+      "epoca": 103,
+      "loss_entrenamiento": 0.4967,
+      "loss_validacion": 0.4836
+    },
+    {
+      "epoca": 104,
+      "loss_entrenamiento": 0.4964,
+      "loss_validacion": 0.4833
+    },
+    {
+      "epoca": 105,
+      "loss_entrenamiento": 0.496,
+      "loss_validacion": 0.483
+    },
+    {
+      "epoca": 106,
+      "loss_entrenamiento": 0.4957,
+      "loss_validacion": 0.4827
+    },
+    {
+      "epoca": 107,
+      "loss_entrenamiento": 0.4953,
+      "loss_validacion": 0.4824
+    },
+    {
+      "epoca": 108,
+      "loss_entrenamiento": 0.495,
+      "loss_validacion": 0.4821
+    },
+    {
+      "epoca": 109,
+      "loss_entrenamiento": 0.4947,
+      "loss_validacion": 0.4818
+    },
+    {
+      "epoca": 110,
+      "loss_entrenamiento": 0.4943,
+      "loss_validacion": 0.4815
+    },
+    {
+      "epoca": 111,
+      "loss_entrenamiento": 0.494,
+      "loss_validacion": 0.4812
+    },
+    {
+      "epoca": 112,
+      "loss_entrenamiento": 0.4937,
+      "loss_validacion": 0.481
+    },
+    {
+      "epoca": 113,
+      "loss_entrenamiento": 0.4933,
+      "loss_validacion": 0.4807
+    },
+    {
+      "epoca": 114,
+      "loss_entrenamiento": 0.493,
+      "loss_validacion": 0.4804
+    },
+    {
+      "epoca": 115,
+      "loss_entrenamiento": 0.4927,
+      "loss_validacion": 0.4801
+    },
+    {
+      "epoca": 116,
+      "loss_entrenamiento": 0.4924,
+      "loss_validacion": 0.4798
+    },
+    {
+      "epoca": 117,
+      "loss_entrenamiento": 0.4921,
+      "loss_validacion": 0.4796
+    },
+    {
+      "epoca": 118,
+      "loss_entrenamiento": 0.4918,
+      "loss_validacion": 0.4793
+    },
+    {
+      "epoca": 119,
+      "loss_entrenamiento": 0.4915,
+      "loss_validacion": 0.479
+    },
+    {
+      "epoca": 120,
+      "loss_entrenamiento": 0.4912,
+      "loss_validacion": 0.4788
+    },
+    {
+      "epoca": 121,
+      "loss_entrenamiento": 0.4909,
+      "loss_validacion": 0.4785
+    },
+    {
+      "epoca": 122,
+      "loss_entrenamiento": 0.4906,
+      "loss_validacion": 0.4783
+    },
+    {
+      "epoca": 123,
+      "loss_entrenamiento": 0.4903,
+      "loss_validacion": 0.478
+    },
+    {
+      "epoca": 124,
+      "loss_entrenamiento": 0.49,
+      "loss_validacion": 0.4778
+    },
+    {
+      "epoca": 125,
+      "loss_entrenamiento": 0.4897,
+      "loss_validacion": 0.4775
+    },
+    {
+      "epoca": 126,
+      "loss_entrenamiento": 0.4894,
+      "loss_validacion": 0.4773
+    },
+    {
+      "epoca": 127,
+      "loss_entrenamiento": 0.4891,
+      "loss_validacion": 0.477
+    },
+    {
+      "epoca": 128,
+      "loss_entrenamiento": 0.4889,
+      "loss_validacion": 0.4768
+    },
+    {
+      "epoca": 129,
+      "loss_entrenamiento": 0.4886,
+      "loss_validacion": 0.4765
+    },
+    {
+      "epoca": 130,
+      "loss_entrenamiento": 0.4883,
+      "loss_validacion": 0.4763
+    },
+    {
+      "epoca": 131,
+      "loss_entrenamiento": 0.488,
+      "loss_validacion": 0.476
+    },
+    {
+      "epoca": 132,
+      "loss_entrenamiento": 0.4878,
+      "loss_validacion": 0.4758
+    },
+    {
+      "epoca": 133,
+      "loss_entrenamiento": 0.4875,
+      "loss_validacion": 0.4756
+    },
+    {
+      "epoca": 134,
+      "loss_entrenamiento": 0.4872,
+      "loss_validacion": 0.4753
+    },
+    {
+      "epoca": 135,
+      "loss_entrenamiento": 0.487,
+      "loss_validacion": 0.4751
+    },
+    {
+      "epoca": 136,
+      "loss_entrenamiento": 0.4867,
+      "loss_validacion": 0.4749
+    },
+    {
+      "epoca": 137,
+      "loss_entrenamiento": 0.4864,
+      "loss_validacion": 0.4746
+    },
+    {
+      "epoca": 138,
+      "loss_entrenamiento": 0.4862,
+      "loss_validacion": 0.4744
+    },
+    {
+      "epoca": 139,
+      "loss_entrenamiento": 0.4859,
+      "loss_validacion": 0.4742
+    },
+    {
+      "epoca": 140,
+      "loss_entrenamiento": 0.4857,
+      "loss_validacion": 0.474
+    },
+    {
+      "epoca": 141,
+      "loss_entrenamiento": 0.4854,
+      "loss_validacion": 0.4737
+    },
+    {
+      "epoca": 142,
+      "loss_entrenamiento": 0.4852,
+      "loss_validacion": 0.4735
+    },
+    {
+      "epoca": 143,
+      "loss_entrenamiento": 0.4849,
+      "loss_validacion": 0.4733
+    },
+    {
+      "epoca": 144,
+      "loss_entrenamiento": 0.4847,
+      "loss_validacion": 0.4731
+    },
+    {
+      "epoca": 145,
+      "loss_entrenamiento": 0.4844,
+      "loss_validacion": 0.4729
+    },
+    {
+      "epoca": 146,
+      "loss_entrenamiento": 0.4842,
+      "loss_validacion": 0.4727
+    },
+    {
+      "epoca": 147,
+      "loss_entrenamiento": 0.4839,
+      "loss_validacion": 0.4725
+    },
+    {
+      "epoca": 148,
+      "loss_entrenamiento": 0.4837,
+      "loss_validacion": 0.4722
+    },
+    {
+      "epoca": 149,
+      "loss_entrenamiento": 0.4835,
+      "loss_validacion": 0.472
+    },
+    {
+      "epoca": 150,
+      "loss_entrenamiento": 0.4832,
+      "loss_validacion": 0.4718
+    },
+    {
+      "epoca": 151,
+      "loss_entrenamiento": 0.483,
+      "loss_validacion": 0.4716
+    },
+    {
+      "epoca": 152,
+      "loss_entrenamiento": 0.4828,
+      "loss_validacion": 0.4714
+    },
+    {
+      "epoca": 153,
+      "loss_entrenamiento": 0.4825,
+      "loss_validacion": 0.4712
+    },
+    {
+      "epoca": 154,
+      "loss_entrenamiento": 0.4823,
+      "loss_validacion": 0.471
+    },
+    {
+      "epoca": 155,
+      "loss_entrenamiento": 0.4821,
+      "loss_validacion": 0.4708
+    },
+    {
+      "epoca": 156,
+      "loss_entrenamiento": 0.4819,
+      "loss_validacion": 0.4706
+    },
+    {
+      "epoca": 157,
+      "loss_entrenamiento": 0.4816,
+      "loss_validacion": 0.4704
+    },
+    {
+      "epoca": 158,
+      "loss_entrenamiento": 0.4814,
+      "loss_validacion": 0.4702
+    },
+    {
+      "epoca": 159,
+      "loss_entrenamiento": 0.4812,
+      "loss_validacion": 0.47
+    },
+    {
+      "epoca": 160,
+      "loss_entrenamiento": 0.481,
+      "loss_validacion": 0.4698
+    },
+    {
+      "epoca": 161,
+      "loss_entrenamiento": 0.4807,
+      "loss_validacion": 0.4696
+    },
+    {
+      "epoca": 162,
+      "loss_entrenamiento": 0.4805,
+      "loss_validacion": 0.4695
+    },
+    {
+      "epoca": 163,
+      "loss_entrenamiento": 0.4803,
+      "loss_validacion": 0.4693
+    },
+    {
+      "epoca": 164,
+      "loss_entrenamiento": 0.4801,
+      "loss_validacion": 0.4691
+    },
+    {
+      "epoca": 165,
+      "loss_entrenamiento": 0.4799,
+      "loss_validacion": 0.4689
+    },
+    {
+      "epoca": 166,
+      "loss_entrenamiento": 0.4797,
+      "loss_validacion": 0.4687
+    },
+    {
+      "epoca": 167,
+      "loss_entrenamiento": 0.4795,
+      "loss_validacion": 0.4685
+    },
+    {
+      "epoca": 168,
+      "loss_entrenamiento": 0.4793,
+      "loss_validacion": 0.4683
+    },
+    {
+      "epoca": 169,
+      "loss_entrenamiento": 0.479,
+      "loss_validacion": 0.4682
+    },
+    {
+      "epoca": 170,
+      "loss_entrenamiento": 0.4788,
+      "loss_validacion": 0.468
+    },
+    {
+      "epoca": 171,
+      "loss_entrenamiento": 0.4786,
+      "loss_validacion": 0.4678
+    },
+    {
+      "epoca": 172,
+      "loss_entrenamiento": 0.4784,
+      "loss_validacion": 0.4676
+    },
+    {
+      "epoca": 173,
+      "loss_entrenamiento": 0.4782,
+      "loss_validacion": 0.4674
+    },
+    {
+      "epoca": 174,
+      "loss_entrenamiento": 0.478,
+      "loss_validacion": 0.4673
+    },
+    {
+      "epoca": 175,
+      "loss_entrenamiento": 0.4778,
+      "loss_validacion": 0.4671
+    },
+    {
+      "epoca": 176,
+      "loss_entrenamiento": 0.4776,
+      "loss_validacion": 0.4669
+    },
+    {
+      "epoca": 177,
+      "loss_entrenamiento": 0.4774,
+      "loss_validacion": 0.4667
+    },
+    {
+      "epoca": 178,
+      "loss_entrenamiento": 0.4772,
+      "loss_validacion": 0.4666
+    },
+    {
+      "epoca": 179,
+      "loss_entrenamiento": 0.477,
+      "loss_validacion": 0.4664
+    },
+    {
+      "epoca": 180,
+      "loss_entrenamiento": 0.4768,
+      "loss_validacion": 0.4662
+    },
+    {
+      "epoca": 181,
+      "loss_entrenamiento": 0.4766,
+      "loss_validacion": 0.466
+    },
+    {
+      "epoca": 182,
+      "loss_entrenamiento": 0.4764,
+      "loss_validacion": 0.4659
+    },
+    {
+      "epoca": 183,
+      "loss_entrenamiento": 0.4763,
+      "loss_validacion": 0.4657
+    },
+    {
+      "epoca": 184,
+      "loss_entrenamiento": 0.4761,
+      "loss_validacion": 0.4655
+    },
+    {
+      "epoca": 185,
+      "loss_entrenamiento": 0.4759,
+      "loss_validacion": 0.4654
+    },
+    {
+      "epoca": 186,
+      "loss_entrenamiento": 0.4757,
+      "loss_validacion": 0.4652
+    },
+    {
+      "epoca": 187,
+      "loss_entrenamiento": 0.4755,
+      "loss_validacion": 0.465
+    },
+    {
+      "epoca": 188,
+      "loss_entrenamiento": 0.4753,
+      "loss_validacion": 0.4649
+    },
+    {
+      "epoca": 189,
+      "loss_entrenamiento": 0.4751,
+      "loss_validacion": 0.4647
+    },
+    {
+      "epoca": 190,
+      "loss_entrenamiento": 0.4749,
+      "loss_validacion": 0.4645
+    },
+    {
+      "epoca": 191,
+      "loss_entrenamiento": 0.4748,
+      "loss_validacion": 0.4644
+    },
+    {
+      "epoca": 192,
+      "loss_entrenamiento": 0.4746,
+      "loss_validacion": 0.4642
+    },
+    {
+      "epoca": 193,
+      "loss_entrenamiento": 0.4744,
+      "loss_validacion": 0.4641
+    },
+    {
+      "epoca": 194,
+      "loss_entrenamiento": 0.4742,
+      "loss_validacion": 0.4639
+    },
+    {
+      "epoca": 195,
+      "loss_entrenamiento": 0.474,
+      "loss_validacion": 0.4637
+    },
+    {
+      "epoca": 196,
+      "loss_entrenamiento": 0.4739,
+      "loss_validacion": 0.4636
+    },
+    {
+      "epoca": 197,
+      "loss_entrenamiento": 0.4737,
+      "loss_validacion": 0.4634
+    },
+    {
+      "epoca": 198,
+      "loss_entrenamiento": 0.4735,
+      "loss_validacion": 0.4633
+    },
+    {
+      "epoca": 199,
+      "loss_entrenamiento": 0.4733,
+      "loss_validacion": 0.4631
+    },
+    {
+      "epoca": 200,
+      "loss_entrenamiento": 0.4732,
+      "loss_validacion": 0.463
+    }
+  ]
+}

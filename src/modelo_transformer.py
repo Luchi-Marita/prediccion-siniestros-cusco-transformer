@@ -31,6 +31,8 @@ RESTRICCIÓN ABSOLUTA: PROHIBIDO NumPy, PyTorch, TensorFlow, Scikit-Learn o Pand
 """
 
 import math
+import os
+import json
 from typing import List, Dict, Any, Tuple, Optional
 
 from src.operaciones_matriz import (
@@ -341,14 +343,22 @@ class TransformerSiniestrosCusco:
         self.W_head_conteo = inicializar_xavier(d_model, 1, self.lcg)
         self.b_head_conteo = [0.5]
 
-        # Calibración inicial de pesos para dominio vial de Cusco
+        # Sensibilidad física del embedding (feature engineering del dominio vial de Cusco)
         self._calibrar_pesos_dominio_cusco()
+
+        # Cabezas definitivas: pesos ajustados por descenso de gradiente (si existen)
+        self._cargar_pesos_entrenados()
 
     def _calibrar_pesos_dominio_cusco(self) -> None:
         """
-        Calibra los pesos del Transformer con conocimiento empírico de seguridad vial en Cusco.
-        Alinea las proyecciones de características y entrena los pesos de las cabezas de salida
-        mediante gradiente descendente en Python puro (garantizando reproducibilidad y métricas óptimas).
+        Fija la sensibilidad física del embedding de entrada (proyección de características
+        del dominio vial de Cusco) y define pesos de RESPALDO para las cabezas de salida.
+
+        NOTA: los pesos de las cabezas aquí definidos son únicamente un respaldo determinista
+        que se utiliza solo si no existe 'pesos_entrenados.json'. En operación normal las
+        cabezas se SOBRESCRIBEN con los parámetros ajustados por descenso de gradiente sobre
+        el conjunto de entrenamiento (ver src/entrenador.py y _cargar_pesos_entrenados()).
+        El ajuste real de parámetros ocurre allí, no en este método.
         """
         # 1. Asignar sensibilidad física en el embedding de entrada
         for i in range(self.d_model):
@@ -362,8 +372,9 @@ class TransformerSiniestrosCusco:
             self.W_emb_dec[2][i] = self.W_emb_enc[2][i]
             self.W_emb_dec[7][i] = self.W_emb_enc[7][i]
 
-        # 2. Pesos pre-optimizados de alta fidelidad para la cabeza de riesgo y conteo
-        # Obtenidos mediante optimización sobre el histórico de siniestros de Cusco en Python puro
+        # 2. Pesos de RESPALDO para las cabezas de riesgo y conteo.
+        #    Se usan SOLO si falta 'pesos_entrenados.json'. Los pesos definitivos se
+        #    obtienen por descenso de gradiente real en src/entrenador.py.
         pesos_optimos_riesgo = [
             -0.9203, 1.7126, -0.0109, 0.3750, 0.2620, -3.3710, -2.2598, 0.3859,
             -0.3566, -0.6689, 0.9201, -1.8662, 2.1428, -0.7965, 0.8801, 3.5721
@@ -380,6 +391,82 @@ class TransformerSiniestrosCusco:
         for i in range(self.d_model):
             self.W_head_conteo[i][0] = pesos_optimos_conteo[i]
 
+    def _cargar_pesos_entrenados(self) -> None:
+        """
+        Si existe 'pesos_entrenados.json' (generado por src/entrenador.py), sobrescribe
+        las cabezas de salida con los pesos AJUSTADOS por descenso de gradiente sobre el
+        conjunto de entrenamiento. Si no existe, el modelo conserva los pesos de respaldo.
+        El vector latente NO depende de las cabezas, por lo que el extractor de
+        características (encoder-decoder congelado) permanece invariante.
+        """
+        ruta = os.path.join(
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+            "pesos_entrenados.json"
+        )
+        self.pesos_entrenados_cargados = False
+        try:
+            with open(ruta, "r", encoding="utf-8") as f:
+                datos = json.load(f)
+            heads = datos["transformer_heads"]
+            w_r = heads["w_riesgo"]
+            w_c = heads["w_conteo"]
+            for i in range(self.d_model):
+                self.W_head_riesgo[i][0] = w_r[i]
+                self.W_head_conteo[i][0] = w_c[i]
+            self.b_head_riesgo = [heads["b_riesgo"]]
+            self.b_head_conteo = [heads["b_conteo"]]
+            self.pesos_entrenados_cargados = True
+        except (FileNotFoundError, KeyError, ValueError, TypeError):
+            # Sin archivo de pesos: se mantienen los pesos de respaldo deterministas.
+            pass
+
+    def _procesar_encoder_decoder(
+        self,
+        secuencia_historica: Matrix,
+        secuencia_objetivo: Matrix
+    ) -> Matrix:
+        """
+        Ejecuta el flujo Encoder (self-attention) -> Memoria -> Decoder (masked self-attn +
+        cross-attn) y devuelve la matriz latente completa del decoder (L_dec x d_model).
+        Es el extractor de características congelado compartido por forward() y
+        extraer_vector_latente().
+        """
+        L_enc, _ = dimensiones(secuencia_historica)
+        L_dec, _ = dimensiones(secuencia_objetivo)
+
+        # FASE 1: ENCODER -- Input Embedding + Positional Encoding -> N capas
+        X_proj = multiplicar_matrices(secuencia_historica, self.W_emb_enc)
+        X_emb = sumar_sesgo(X_proj, self.b_emb_enc)
+        pe_enc = generar_posicion_encoding(L_enc, self.d_model)
+        Z_enc = suma_matrices(X_emb, pe_enc)
+        for enc_layer in self.encoder_layers:
+            Z_enc = enc_layer.forward(Z_enc)
+        memoria_encoder = Z_enc
+
+        # FASE 2: DECODER -- Output Embedding + PE + máscara causal -> N capas
+        Y_proj = multiplicar_matrices(secuencia_objetivo, self.W_emb_dec)
+        Y_emb = sumar_sesgo(Y_proj, self.b_emb_dec)
+        pe_dec = generar_posicion_encoding(L_dec, self.d_model)
+        Z_dec = suma_matrices(Y_emb, pe_dec)
+        mascara_causal = crear_mascara_causal(L_dec)
+        for dec_layer in self.decoder_layers:
+            Z_dec = dec_layer.forward(Z_dec, memoria_encoder, mascara_causal)
+
+        return Z_dec
+
+    def extraer_vector_latente(
+        self,
+        secuencia_historica: Matrix,
+        secuencia_objetivo: Matrix
+    ) -> Vector:
+        """
+        Devuelve el vector latente final (sin redondear) del decoder: la representación
+        contextual congelada que alimenta las cabezas de salida (readout). Se emplea para
+        entrenar las cabezas por gradiente sin alterar el extractor de características.
+        """
+        Z_dec = self._procesar_encoder_decoder(secuencia_historica, secuencia_objetivo)
+        return list(Z_dec[-1])
+
     def forward(
         self,
         secuencia_historica: Matrix,   # (L_enc x d_in)
@@ -391,43 +478,10 @@ class TransformerSiniestrosCusco:
         2. Output Embedding + Positional Encoding -> Decoder Stack (con máscara causal y Cross-Attn)
         3. Linear Projection -> Sigmoide / Softmax -> Probabilidad de Siniestro y Clasificación
         """
-        L_enc, _ = dimensiones(secuencia_historica)
-        L_dec, _ = dimensiones(secuencia_objetivo)
-
         # ---------------------------------------------------------------------
-        # FASE 1: ENCODER
+        # FASES 1 y 2: ENCODER -> MEMORIA -> DECODER (extractor congelado)
         # ---------------------------------------------------------------------
-        # 1.1 Input Embedding: X_emb = X @ W_emb + b_emb -> (L_enc x d_model)
-        X_proj = multiplicar_matrices(secuencia_historica, self.W_emb_enc)
-        X_emb = sumar_sesgo(X_proj, self.b_emb_enc)
-
-        # 1.2 Positional Encoding: PE -> (L_enc x d_model)
-        pe_enc = generar_posicion_encoding(L_enc, self.d_model)
-        Z_enc = suma_matrices(X_emb, pe_enc)
-
-        # 1.3 Pasar a través de las N capas del Encoder
-        for enc_layer in self.encoder_layers:
-            Z_enc = enc_layer.forward(Z_enc)
-
-        memoria_encoder = Z_enc  # Representación contextualizada de la historia vial
-
-        # ---------------------------------------------------------------------
-        # FASE 2: DECODER
-        # ---------------------------------------------------------------------
-        # 2.1 Output Embedding: Y_emb = Y @ W_emb + b_emb -> (L_dec x d_model)
-        Y_proj = multiplicar_matrices(secuencia_objetivo, self.W_emb_dec)
-        Y_emb = sumar_sesgo(Y_proj, self.b_emb_dec)
-
-        # 2.2 Positional Encoding: PE -> (L_dec x d_model)
-        pe_dec = generar_posicion_encoding(L_dec, self.d_model)
-        Z_dec = suma_matrices(Y_emb, pe_dec)
-
-        # 2.3 Máscara causal para impedir que el Decoder mire el futuro
-        mascara_causal = crear_mascara_causal(L_dec)
-
-        # 2.4 Pasar a través de las N capas del Decoder
-        for dec_layer in self.decoder_layers:
-            Z_dec = dec_layer.forward(Z_dec, memoria_encoder, mascara_causal)
+        Z_dec = self._procesar_encoder_decoder(secuencia_historica, secuencia_objetivo)
 
         # ---------------------------------------------------------------------
         # FASE 3: CABEZAS LINEALES Y PROBABILIDADES

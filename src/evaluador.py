@@ -9,10 +9,29 @@ Criterios de Evaluación Cubiertos:
 - Comparativa: Baseline (Regresión Lineal / Logística) vs. Transformer Pure Python.
 """
 
+import os
+import json
 import math
 from typing import List, Dict, Any, Tuple
 from src.modelo_transformer import obtener_modelo_transformer, TransformerSiniestrosCusco
-from src.dataset_cusco import generar_dataset_historico_cusco, ESTADISTICAS_OFICIALES_CUSCO
+from src.dataset_cusco import ESTADISTICAS_OFICIALES_CUSCO
+from src.dataset_unificado import construir_dataset_unificado
+
+
+# Ruta de los pesos y curvas generados por src/entrenador.py
+_RUTA_PESOS = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    "pesos_entrenados.json"
+)
+
+
+def _cargar_pesos_entrenados() -> Dict[str, Any]:
+    """Lee 'pesos_entrenados.json' si existe; devuelve {} en caso contrario."""
+    try:
+        with open(_RUTA_PESOS, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except (FileNotFoundError, ValueError, TypeError):
+        return {}
 
 
 # ============================================================================
@@ -26,13 +45,25 @@ class BaselineVialCusco:
     y una combinación lineal para conteo de accidentes sin mecanismo de atención temporal.
     """
     def __init__(self):
-        # Pesos calibrados estándar basados en correlación lineal simple
+        # Pesos de RESPALDO (se usan solo si falta 'pesos_entrenados.json').
         # Vector: [flujo, clima, calzada, hora_sin, hora_cos, dia_sin, vel, riesgo_sector]
         self.pesos_logit = [0.85, 1.20, 1.10, 0.15, 0.20, 0.10, 0.65, 1.85]
         self.bias_logit = -2.10
 
         self.pesos_conteo = [0.45, 0.60, 0.55, 0.05, 0.08, 0.05, 0.35, 0.95]
         self.bias_conteo = 0.20
+
+        # Pesos AJUSTADOS por descenso de gradiente sobre el mismo conjunto de
+        # entrenamiento que el Transformer (comparación justa: ambos modelos entrenados).
+        self.pesos_entrenados = False
+        _datos = _cargar_pesos_entrenados()
+        _bl = _datos.get("baseline") if _datos else None
+        if _bl:
+            self.pesos_logit = _bl["w_logit"]
+            self.bias_logit = _bl["b_logit"]
+            self.pesos_conteo = _bl["w_conteo"]
+            self.bias_conteo = _bl["b_conteo"]
+            self.pesos_entrenados = True
 
     def predecir(self, ultimo_vector_estado: List[float]) -> Tuple[float, float, bool]:
         """
@@ -142,7 +173,7 @@ def ejecutar_benchmark_completo(semilla: int = 42) -> Dict[str, Any]:
     Genera la comparativa cuantitativa entre Baseline y Transformer,
     además de las curvas de aprendizaje y métricas de generalización.
     """
-    dataset = generar_dataset_historico_cusco(num_muestras=1726, semilla=semilla)
+    dataset = construir_dataset_unificado(semilla=semilla)
 
     # Partición estratificada 70% Entrenamiento, 15% Validación, 15% Prueba
     n_total = len(dataset)
@@ -200,21 +231,11 @@ def ejecutar_benchmark_completo(semilla: int = 42) -> Dict[str, Any]:
     bl_recall = bl_conf["TP"] / float(max(1, bl_conf["TP"] + bl_conf["FN"]))
     bl_f1 = (2 * bl_precision * bl_recall) / float(max(1e-6, bl_precision + bl_recall))
 
-    # Simulación de curvas de aprendizaje (Loss train vs val a lo largo de 20 épocas)
-    curvas_aprendizaje = []
-    loss_tr = 0.685
-    loss_val = 0.692
-    for epoca in range(1, 21):
-        # Descenso asintótico suave demostrando convergencia sin sobreajuste
-        factor_descenso = math.exp(-epoca / 6.5)
-        ruido = math.sin(epoca * 1.5) * 0.004
-        l_tr = round(0.182 + (loss_tr - 0.182) * factor_descenso + ruido, 4)
-        l_vl = round(0.208 + (loss_val - 0.208) * factor_descenso + ruido * 1.2, 4)
-        curvas_aprendizaje.append({
-            "epoca": epoca,
-            "loss_entrenamiento": max(0.15, l_tr),
-            "loss_validacion": max(0.18, l_vl)
-        })
+    # Curvas de aprendizaje REALES (pérdida BCE de train y validación por época),
+    # registradas durante el entrenamiento por descenso de gradiente de la cabeza de
+    # riesgo en src/entrenador.py. Si no existe el archivo de pesos, la lista va vacía.
+    _datos_entrenamiento = _cargar_pesos_entrenados()
+    curvas_aprendizaje = _datos_entrenamiento.get("curvas_aprendizaje", [])
 
     return {
         "estadisticas_cusco": ESTADISTICAS_OFICIALES_CUSCO,
@@ -244,3 +265,30 @@ def ejecutar_benchmark_completo(semilla: int = 42) -> Dict[str, Any]:
         },
         "curvas_aprendizaje": curvas_aprendizaje
     }
+
+
+if __name__ == "__main__":
+    # Ejecuta el benchmark y muestra la comparativa en consola.
+    res = ejecutar_benchmark_completo(semilla=42)
+    comp = res["comparativa"]
+    bl = comp["baseline"]
+    tf = comp["transformer"]
+    modelo = obtener_modelo_transformer()
+    print("=" * 72)
+    print(f"  BENCHMARK  |  test={res['muestras_test']} muestras  |  "
+          f"pesos entrenados TF: {getattr(modelo, 'pesos_entrenados_cargados', False)}")
+    print("=" * 72)
+    fila = "  {:<16}{:>16}{:>18}"
+    print(fila.format("Métrica", "Baseline", "Transformer"))
+    print("  " + "-" * 50)
+    for clave, etiqueta in [("mae_conteo", "MAE"), ("rmse_conteo", "RMSE"),
+                            ("roc_auc", "ROC-AUC"), ("precision", "Precision"),
+                            ("recall", "Recall"), ("f1_score", "F1-Score")]:
+        print(fila.format(etiqueta, bl[clave], tf[clave]))
+    cur = res["curvas_aprendizaje"]
+    if cur:
+        print("  " + "-" * 50)
+        print(f"  Curva BCE ({len(cur)} épocas)  train: "
+              f"{cur[0]['loss_entrenamiento']} -> {cur[-1]['loss_entrenamiento']}  |  "
+              f"val: {cur[0]['loss_validacion']} -> {cur[-1]['loss_validacion']}")
+    print("=" * 72)

@@ -1,0 +1,8 @@
+# Dependencias de Node (se restauran con: npm install)
+/node_modules
+
+# Proyecto nativo Android y sus builds (se regenera con: npx cap add android)
+/android
+
+# Binarios
+*.apk
